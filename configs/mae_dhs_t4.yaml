@@ -1,0 +1,64 @@
+# Matched MAE baseline configuration for SustainBench DHS on Colab/Kaggle T4
+experiment:
+  name: mae_dhs_t4
+  seed: 42
+  output_dir: runs/mae_dhs_t4
+
+device:
+  prefer: cuda         # T4: fp16 autocast + GradScaler (NO bfloat16)
+  amp_enabled: true
+  amp_dtype: float16
+  use_grad_scaler: true
+  num_workers: 2
+  pin_memory: true
+  persistent_workers: true
+
+data:
+  dataset: dhs
+  shard_dir: data/shards
+  splits_path: data/splits/country_splits.json
+  norm_stats_path: data/shards/norm_stats.json
+  img_size: 96
+  in_chans: 8          # [BLUE, GREEN, RED, SWIR1, SWIR2, TEMP1, NIR, NIGHTLIGHTS]
+  standardize: true
+  drop_last: true
+
+model:
+  name: vit_tiny_modern
+  patch_size: 8        # 12x12 = 144 patches on 96x96
+  embed_dim: 192
+  depth: 6
+  num_heads: 4         # head_dim = 48 (divisible by 4 for 2D RoPE)
+  mlp_type: swiglu
+  norm_type: rmsnorm
+  qk_norm: true
+  pos_emb: rope2d_real # real cos/sin 2D RoPE
+  num_registers: 4     # unrotated register tokens
+
+objective:
+  name: mae
+  mask_ratio: 0.75
+  decoder_dim: 96
+  decoder_depth: 2
+  norm_pix_loss: false # keep train-country z-scored band scale (preserves absolute albedo/NTL)
+  ntl_dropout_p: 0.35  # matched identically across LeJEPA and MAE
+
+transforms:
+  flips_and_rot90: true
+  color_jitter: false  # invalid for multispectral NIR/SWIR/TEMP/NTL
+
+optim:
+  name: adamw
+  lr: 3.0e-4
+  weight_decay: 0.05
+  betas: [0.9, 0.999]
+  eps: 1.0e-8
+  grad_clip: 1.0
+  warmup_frac: 0.05
+  epochs: 200
+  batch_size: 256
+
+logging:
+  log_every_steps: 50
+  erank_every_steps: 250
+  save_every_epochs: 20

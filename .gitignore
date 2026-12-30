@@ -1,0 +1,14 @@
+/data/
+/runs/
+/checkpoints/
+/figures/
+/demo/assets/
+.venv/
+__pycache__/
+*.pyc
+.DS_Store
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+dist/
+build/

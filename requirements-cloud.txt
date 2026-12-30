@@ -1,0 +1,11 @@
+# Minimal pip requirements for Colab / Kaggle environments without uv.
+# Colab/Kaggle typically preinstall torch & torchvision; pin loosely to avoid replacing CUDA builds.
+torch>=2.4
+torchvision>=0.19
+numpy>=1.26
+pyyaml>=6.0
+scikit-learn>=1.4
+scipy>=1.12
+matplotlib>=3.8
+tqdm>=4.66
+certifi>=2024.0
